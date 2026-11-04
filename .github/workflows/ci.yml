@@ -43,16 +43,18 @@ jobs:
           from pathlib import Path
 
           root = Path(".")
-          registry = json.loads((root / "server.json").read_text())
-          openai = json.loads((root / "openai-plugin/plugin.json").read_text())
-          openai_mcp = json.loads((root / "openai-plugin/mcp.json").read_text())
-          claude = json.loads((root / ".claude-plugin/plugin.json").read_text())
+          registry = json.loads((root / "server.json").read_text(encoding="utf-8"))
+          openai = json.loads((root / "openai-plugin/plugin.json").read_text(encoding="utf-8"))
+          openai_mcp = json.loads((root / "openai-plugin/mcp.json").read_text(encoding="utf-8"))
+          claude = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
           marketplace = json.loads(
-              (root / ".claude-plugin/marketplace.json").read_text()
+              (root / ".claude-plugin/marketplace.json").read_text(encoding="utf-8")
           )
-          claude_mcp = json.loads((root / ".mcp.json").read_text())
+          claude_mcp = json.loads((root / ".mcp.json").read_text(encoding="utf-8"))
           endpoint = "https://giggy.ai/mcp"
 
+          assert registry["name"] == "io.github.GRQDigitalCapital/giggy-mcp", "Preserve the existing Registry identity"
+          assert "transcribe" in registry["description"].lower(), "Existing recorded STT must be discoverable"
           assert registry["repository"]["url"] == openai["repository"]
           assert registry["remotes"][0]["url"] == endpoint
           assert openai_mcp["mcpServers"]["giggy-speech"]["url"] == endpoint
@@ -74,6 +76,30 @@ jobs:
           assert marketplace["plugins"][0]["name"] == claude["name"]
           assert marketplace["plugins"][0]["source"] == "./"
           assert (root / "skills/giggy-speech/SKILL.md").is_file()
+          import re
+          tool_docs = (root / "docs/speech-tools.md").read_text(encoding="utf-8")
+          for tool in ["list_voices", "list_my_voices", "generate_speech", "get_speech_generation", "transcribe_audio"]:
+              assert "## `" + tool + "`" in tool_docs, "Missing documented tool: " + tool
+          examples = [json.loads(block) for block in re.findall(r"```json\s*([\s\S]*?)```", tool_docs)]
+          speech_examples = [value for value in examples if "text" in value and "voice_id" in value]
+          assert speech_examples[0]["mode"] == "batch", "The first speech example must explicitly select free Batch"
+          for value in speech_examples:
+              assert "stream" not in value or value.get("mode") == "streaming", "stream is a Streaming-only option"
+
+
+          import zipfile
+          archive_sources = {
+              "plugin.json": root / "openai-plugin/plugin.json",
+              "mcp.json": root / "openai-plugin/mcp.json",
+              "assets/icon.png": root / "openai-plugin/assets/icon.png",
+              "assets/logo.png": root / "openai-plugin/assets/logo.png",
+              "skills/giggy-speech/SKILL.md": root / "skills/giggy-speech/SKILL.md",
+          }
+          with zipfile.ZipFile(root / "giggy-speech-openai-plugin.zip") as archive:
+              assert len(archive.namelist()) == len(set(archive.namelist())), "Duplicate archive paths"
+              assert set(archive.namelist()) == set(archive_sources), "Missing or unexpected archive contents"
+              for name, source in archive_sources.items():
+                  assert archive.read(name) == source.read_bytes(), "Stale packaged file: " + name
 
           print("Giggy distribution configuration valid.")
           PY

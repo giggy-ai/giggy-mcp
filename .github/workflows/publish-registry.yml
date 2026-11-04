@@ -16,8 +16,21 @@ jobs:
         uses: actions/checkout@v5
       - name: Install official MCP publisher
         run: |
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
+          asset="mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz"
+          curl --fail --location "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.7/$asset" --output "$asset"
+          curl --fail --location "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.7/registry_1.8.7_checksums.txt" --output publisher-checksums.txt
+          sha256sum --check --ignore-missing publisher-checksums.txt
+          tar xzf "$asset" mcp-publisher
       - name: Validate server metadata
-        run: ./mcp-publisher validate server.json
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          metadata = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          assert os.environ["GITHUB_REF_NAME"] == "mcp-v" + metadata["version"], "Tag and Registry metadata version disagree"
+          assert metadata["name"] == "io.github.GRQDigitalCapital/giggy-mcp", "Preserve the existing Registry identity"
+          PY
+          ./mcp-publisher validate server.json
       - name: Explain publishing identity
         run: echo "Validation only. Publish manually with GitHub OAuth as the owner of the existing Registry namespace."

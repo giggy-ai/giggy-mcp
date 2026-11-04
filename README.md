@@ -30,8 +30,7 @@ A public registry listing, plugin submission, and approved plugin publication ar
 npx skills add giggy-ai/giggy-mcp --skill giggy-speech
 ```
 
-The skill provides Giggy speech-generation and recorded-transcription instructions.
-An MCP connection is still required.
+The skill guides TTS, recorded STT, live microphone WebSocket STT, SDK and Pipecat integrations without requiring an MCP connection. Executing MCP tools still requires an authenticated connection. Check the current package and workflow guide at https://giggy.ai/llms-full.txt before implementing.
 
 ### Claude Code plugin
 
@@ -56,6 +55,22 @@ and return the completed audio URL."
 - [Speech API docs](https://giggy.ai/docs/speech-api)
 - [Runnable examples](https://github.com/giggy-ai/giggy-examples)
 - [Directory submission status](docs/directory-submission.md)
+
+## Choose guidance, tool execution or publication
+
+| Goal | Existing path | Check |
+| --- | --- | --- |
+| Write integration code | Install the skill and read the current SDK/API guide | No MCP connection or inference is needed for code-only work. |
+| Execute speech tools | Configure MCP for your client with its own key | Inspect tools/list; expect the five tools below. Read-only discovery is separate from billable generation. |
+| Run live microphone STT | Use the documented server-side WebSocket or SDK live workflow | MCP recorded transcription is not the live transport. |
+| Install a local plugin | Use the existing plugin/client instructions | Local installation does not establish marketplace approval. |
+| Check public availability | Read the dated directory-status document | A prepared archive or historical portal sign-in does not prove approval today. |
+
+For Codex, use the environment-backed TOML below. Claude Code has its JSON example below. Cursor, VS Code, Cline and Windsurf client examples are in examples/. Use the configuration format supported by your installed client; do not paste a shared key into manifests or chat.
+
+The API-key bearer setup is the documented path in this repository. OAuth is separate: verify the hosted server, client and per-user authorization together before claiming it works. Candidate OAuth source code is not a verified hosted flow. Respect the user's budget and existing authorization; validating setup does not authorize paid Fast/Streaming or microphone calls.
+
+For a code-only first task ask: "Use the Giggy skill to implement explicit Batch TTS that saves SDK audio bytes, or recorded STT that retrieves final text. MCP workflows poll the returned UUID for their completed result URL. Check current docs; do not execute requests." For a live integration ask: "Implement the documented live WebSocket flow, preserving readiness, stop and final verification; write code only."
 
 ## Quick setup
 
@@ -148,7 +163,7 @@ For SDKs, Pipecat, n8n and learning resources, use the [developer tool guide](ht
 
 1. Call `list_voices` or `list_my_voices`.
 2. Select the exact returned `voice_id`.
-3. Call `generate_speech`.
+3. Call `generate_speech` with explicit `mode=batch` for the free queued workflow; paid modes require authorization.
 4. Supply a fresh `idempotency_key` for each new intended generation.
 5. Save `generation.generation_uuid`.
 6. Call `get_speech_generation` while the status is `queued` or `processing`.
@@ -295,7 +310,7 @@ into:
 .vscode/mcp.json
 ```
 
-VS Code will prompt securely for the Giggy API key.
+This example uses the VS Code Local harness and its password-style ${input:giggy-api-key} prompt. It is not a universal Copilot-harness configuration: input/command secrets from the VS Code format are not forwarded to that harness. Check the official [MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) for the environment-variable header format supported by your selected harness. Do not replace a secret placeholder with a key in a committed file.
 
 ### Cline
 

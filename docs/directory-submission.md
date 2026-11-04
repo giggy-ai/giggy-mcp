@@ -1,5 +1,9 @@
 # Giggy MCP directory submissions
 
+## Evidence dates and scope
+
+The portal, registry and CLI observations below are historical checks dated October 7–13, 2026, not a fresh verification of current account state. Documentation-only review on November 3, 2026 did not sign in, submit, publish, upgrade a plan, or qualify hosted OAuth. Prepared artifacts, a local install, a Registry listing and marketplace approval are separate states. Recheck the applicable portal and hosted client/server flow before claiming approval or availability. Do not purchase a plan to validate these documents.
+
 ## Canonical MCP server
 
 Endpoint: https://giggy.ai/mcp
@@ -18,7 +22,7 @@ Manifest: [`../server.json`](../server.json)
 Registry: https://registry.modelcontextprotocol.io
 Publisher: https://github.com/modelcontextprotocol/registry
 
-The Registry API checked on October 13 confirms that `io.github.GRQDigitalCapital/giggy-mcp` version `1.0.2` is active and latest. Its repository URL points to the transferred canonical repository. Registry names are immutable, and `https://giggy.ai/mcp` cannot be registered under a second name. Registry publishing must be authenticated as the original namespace owner; GitHub Actions OIDC from `giggy-ai/giggy-mcp` only grants the `io.github.giggy-ai/*` namespace. Local description edits do not update the published immutable version; publish a new version through the existing release process when authorised.
+The Registry API check on October 13 recorded that `io.github.GRQDigitalCapital/giggy-mcp` version `1.0.2` is active and latest. Its repository URL points to the transferred canonical repository. Registry names are immutable, and `https://giggy.ai/mcp` cannot be registered under a second name. Registry publishing must be authenticated as the original namespace owner; GitHub Actions OIDC from `giggy-ai/giggy-mcp` only grants the `io.github.giggy-ai/*` namespace. Local description edits do not update the published immutable version; publish a new version through the existing release process when authorised.
 
 To publish an update, authenticate with GitHub as the owner of the existing `GRQDigitalCapital` namespace, then run:
 
@@ -33,9 +37,32 @@ mcp-publisher publish server.json
 Package: [`../openai-plugin/`](../openai-plugin/)
 Official instructions: https://developers.openai.com/plugins/deploy/submission
 
-The package includes the portable MCP connection and official Giggy square logo assets. Its hosted configuration contains no credentials. Public hosted connections require a supported per-user authentication flow. Giggy's existing API-key bearer authentication is not equivalent to OAuth 2.1. Do not add a shared API key or claim publication until the portal confirms it.
+The prepared ZIP includes the current manifest, portable MCP connection, official Giggy square logo assets and the existing skill source. The standalone skill installation remains documented in the README. Its hosted configuration contains no credentials. Public hosted connections require a supported per-user authentication flow. Giggy's existing API-key bearer authentication is not equivalent to OAuth 2.1. Do not add a shared API key or claim publication until the portal confirms it.
 
-The `giggy.ai` home, privacy, and terms URLs responded successfully when checked. The support URL currently targets the verified repository's Issues page. The official dashboard requires organization/project ownership or Apps Management Write, a verified developer identity, domain verification, a supported MCP authentication flow, review details, five positive and three negative test cases, and a walkthrough video before public review. The dashboard is signed in, but the available verified developer identity is individual while the listing is branded Giggy. The business verification setup is open and awaits completion by the account owner. The ZIP has not been uploaded, and no reviewer video or dedicated test account is available.
+The `giggy.ai` home, privacy, and terms URLs responded successfully when checked. The support URL currently targets the verified repository's Issues page. The official dashboard requires organization/project ownership or Apps Management Write, a verified developer identity, domain verification, a supported MCP authentication flow, review details, five positive and three negative test cases, and a walkthrough video before public review. At the recorded portal check, the dashboard was signed in, but the available verified developer identity is individual while the listing is branded Giggy. The business verification setup is open and awaits completion by the account owner. The ZIP has not been uploaded, and no reviewer video or dedicated test account is available.
+
+### Rebuild and verify the prepared ZIP
+
+From this repository root, rebuild the existing archive with Python's standard library:
+
+```python
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+
+root = Path(".")
+files = {
+    "plugin.json": "openai-plugin/plugin.json",
+    "mcp.json": "openai-plugin/mcp.json",
+    "assets/icon.png": "openai-plugin/assets/icon.png",
+    "assets/logo.png": "openai-plugin/assets/logo.png",
+    "skills/giggy-speech/SKILL.md": "skills/giggy-speech/SKILL.md",
+}
+with ZipFile(root / "giggy-speech-openai-plugin.zip", "w", compression=ZIP_DEFLATED) as archive:
+    for name, source in files.items():
+        archive.write(root / source, name)
+```
+
+The existing distribution CI check rejects missing, duplicate, unexpected or stale archive entries by comparing their bytes with source. Rebuilding is local preparation; it does not upload, publish, authenticate a client or establish marketplace approval.
 
 ## Claude / Claude Code
 
@@ -45,7 +72,7 @@ Directory: https://claude.com/marketplace/plugins
 Submission portal: https://claude.ai/directory/manage
 Submission guide: https://claude.com/docs/plugins/submit
 
-The local MCP configuration expects each user to provide `GIGGY_API_KEY`. `claude plugin validate .` passed on 2026-10-07. The submission portal is signed in, but it reports that directory submissions require a Pro, Max, Team, or Enterprise plan; this account currently has the Free plan. After an eligible plan is available, the portal also requires a linked GitHub account with push access and a public repository before publication. No draft was created.
+The local MCP configuration expects each user to provide `GIGGY_API_KEY`. `claude plugin validate .` passed on 2026-10-07. At the recorded portal check, the submission portal was signed in and reported that directory submissions require a Pro, Max, Team, or Enterprise plan; this account currently has the Free plan. After an eligible plan is available, the portal also requires a linked GitHub account with push access and a public repository before publication. No draft was created.
 
 ## Shared listing description
 
@@ -85,21 +112,27 @@ Use a dedicated reviewer account with suitable spending limits for billable test
 
 - OpenAI package: prepared locally; portal sign-in confirmed; upload pending business identity verification, user-auth compatibility, and review materials.
 - Claude Code package: prepared locally; CLI validation passed; directory submission blocked by the current plan.
-- Official MCP Registry: existing `io.github.GRQDigitalCapital/giggy-mcp` v1.0.2 listing is active and points to `giggy-ai/giggy-mcp`. The attempted second listing was rejected because the endpoint is already registered. Future publishes use GitHub OAuth for the original namespace owner; the tag workflow validates metadata but does not publish through the mismatched organization OIDC identity. A Registry-maintainer migration is needed to change the immutable Registry ID. See the Registry's [server-name immutability guidance](https://github.com/modelcontextprotocol/registry/blob/main/docs/administration/admin-operations.md).
+- Official MCP Registry: existing `io.github.GRQDigitalCapital/giggy-mcp` v1.0.2 listing is active and points to `giggy-ai/giggy-mcp`. Local v1.0.3 prepares the existing recorded-STT capability description; it is not published. The attempted second listing was rejected because the endpoint is already registered. Future publishes use GitHub OAuth for the original namespace owner; the tag workflow validates metadata but does not publish through the mismatched organization OIDC identity. A Registry-maintainer migration is needed to change the immutable Registry ID. See the Registry's [server-name immutability guidance](https://github.com/modelcontextprotocol/registry/blob/main/docs/administration/admin-operations.md).
 
 Keep package preparation, submission, review, approval, and public publication as distinct states. Mark a listing public only after verifying it in the corresponding directory.
 
 ## Additional discovery targets
 
-- **skills.sh:** Verify that `npx skills add` detects
-  `giggy-speech`. Discoverability depends on the public
-  skill being installable and indexed.
-- **Smithery:** Listing pending. Check requirements
-  for an authenticated remote MCP server.
-  https://smithery.ai
-- **Glama:** Listing pending. Submit the existing
-  remote MCP endpoint as a connector.
-  https://glama.ai/mcp
+- **skills.sh:** The existing skill installs and its
+  [detail page](https://www.skills.sh/giggy-ai/giggy-mcp/giggy-speech) renders.
+  Exact-name search still returned zero matches on November 3, 2026.
+  [Re-index issue 2662](https://github.com/vercel-labs/skills/issues/2662)
+  is open; registration success does not establish search visibility.
+- **Smithery:** Its public directory remains available, but
+  connection-management features were retired October 31, 2026.
+  Check the [current transition notice](https://smithery.ai/future)
+  before using legacy proxy or CLI instructions. Giggy listing state is unverified.
+- **Glama:** The [existing Giggy entry](https://glama.ai/mcp/servers/giggy-ai/giggy-mcp)
+  displayed an Official label on November 3, 2026. Do not submit a duplicate.
+- **Context7:** The [Python SDK](https://context7.com/giggy-ai/giggy-python)
+  and [JavaScript SDK](https://context7.com/giggy-ai/giggy-js)
+  are indexed and appeared in public search on November 3, 2026.
+  These collections index published repository content, not local edits.
 - **Claude directory:** Submit the validated plugin
   through the developer portal after authenticating.
   https://claude.ai/directory/manage
