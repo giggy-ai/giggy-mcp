@@ -2,7 +2,7 @@
 
 ## Evidence dates and scope
 
-The portal, registry and CLI observations below are historical checks dated October 7–13, 2026, not a fresh verification of current account state. Documentation-only review on November 3, 2026 did not sign in, submit, publish, upgrade a plan, or qualify hosted OAuth. Prepared artifacts, a local install, a Registry listing and marketplace approval are separate states. Recheck the applicable portal and hosted client/server flow before claiming approval or availability. Do not purchase a plan to validate these documents.
+The portal, registry and CLI observations below are historical checks dated October 7–13, 2026, not a fresh verification of current account state. The earlier documentation-only review on November 3, 2026 did not publish artifacts or qualify hosted OAuth. A later authorized release published the skill and SDK documentation; the verified current discovery results are recorded below. No paid plan was activated. Prepared artifacts, a local install, a Registry listing and marketplace approval are separate states. Recheck the applicable portal and hosted client/server flow before claiming approval or availability. Do not purchase a plan to validate these documents.
 
 ## Canonical MCP server
 
@@ -112,7 +112,7 @@ Use a dedicated reviewer account with suitable spending limits for billable test
 
 - OpenAI package: prepared locally; portal sign-in confirmed; upload pending business identity verification, user-auth compatibility, and review materials.
 - Claude Code package: prepared locally; CLI validation passed; directory submission blocked by the current plan.
-- Official MCP Registry: existing `io.github.GRQDigitalCapital/giggy-mcp` v1.0.2 listing is active and points to `giggy-ai/giggy-mcp`. Local v1.0.3 prepares the existing recorded-STT capability description; it is not published. The attempted second listing was rejected because the endpoint is already registered. Future publishes use GitHub OAuth for the original namespace owner; the tag workflow validates metadata but does not publish through the mismatched organization OIDC identity. A Registry-maintainer migration is needed to change the immutable Registry ID. See the Registry's [server-name immutability guidance](https://github.com/modelcontextprotocol/registry/blob/main/docs/administration/admin-operations.md).
+- Official MCP Registry: existing `io.github.GRQDigitalCapital/giggy-mcp` v1.0.2 listing is active and points to `giggy-ai/giggy-mcp`. The public source v1.0.3 manifest prepares the existing recorded-STT capability description; the Registry version is not published. Its validation passed, but publication encountered an expired Registry login and the login could not be refreshed. The attempted second listing was rejected because the endpoint is already registered. Future publishes use GitHub OAuth for the original namespace owner; the tag workflow validates metadata but does not publish through the mismatched organization OIDC identity. A Registry-maintainer migration is needed to change the immutable Registry ID. See the Registry's [server-name immutability guidance](https://github.com/modelcontextprotocol/registry/blob/main/docs/administration/admin-operations.md).
 
 Keep package preparation, submission, review, approval, and public publication as distinct states. Mark a listing public only after verifying it in the corresponding directory.
 
@@ -120,9 +120,9 @@ Keep package preparation, submission, review, approval, and public publication a
 
 - **skills.sh:** The existing skill installs and its
   [detail page](https://www.skills.sh/giggy-ai/giggy-mcp/giggy-speech) renders.
-  Exact-name search still returned zero matches on November 3, 2026.
+  Exact-name search returned the existing `giggy-ai/giggy-mcp/giggy-speech` entry later on November 3, 2026, verified through both the public search UI and search API.
   [Re-index issue 2662](https://github.com/vercel-labs/skills/issues/2662)
-  is open; registration success does not establish search visibility.
+  was filed when search returned zero; search visibility is now verified. No cause or maintainer intervention is inferred from that change.
 - **Smithery:** Its public directory remains available, but
   connection-management features were retired October 31, 2026.
   Check the [current transition notice](https://smithery.ai/future)
@@ -132,7 +132,7 @@ Keep package preparation, submission, review, approval, and public publication a
 - **Context7:** The [Python SDK](https://context7.com/giggy-ai/giggy-python)
   and [JavaScript SDK](https://context7.com/giggy-ai/giggy-js)
   are indexed and appeared in public search on November 3, 2026.
-  These collections index published repository content, not local edits.
+  These collections index published repository content, not local edits. After the SDK source updates, the free refresh control reported a minimum ten-day interval between updates; refreshed snippets are not yet verified.
 - **Claude directory:** Submit the validated plugin
   through the developer portal after authenticating.
   https://claude.ai/directory/manage
