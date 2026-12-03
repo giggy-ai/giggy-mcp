@@ -39,6 +39,12 @@ claude plugin marketplace add giggy-ai/giggy-mcp
 claude plugin install giggy-speech@giggy
 ```
 
+Then run `/mcp` in Claude Code, select `giggy-speech` and authenticate. A browser opens to sign in to Giggy and approve the connection; you choose which Giggy key usage is billed to, and revoking that key revokes the connection. No API key is stored in the plugin.
+
+### Claude.ai and other hosted clients
+
+In claude.ai, open Settings → Connectors → Add custom connector, enter `https://giggy.ai/mcp`, then Connect and approve in the Giggy sign-in window. Other clients that support remote MCP with OAuth use the same URL.
+
 ### Codex
 
 Follow the existing Codex MCP setup below.
@@ -68,7 +74,7 @@ and return the completed audio URL."
 
 For Codex, use the environment-backed TOML below. Claude Code has its JSON example below. Cursor, VS Code, Cline and Windsurf client examples are in examples/. Use the configuration format supported by your installed client; do not paste a shared key into manifests or chat.
 
-The API-key bearer setup is the documented path in this repository. OAuth is separate: verify the hosted server, client and per-user authorization together before claiming it works. Candidate OAuth source code is not a verified hosted flow. Respect the user's budget and existing authorization; validating setup does not authorize paid Fast/Streaming or microphone calls.
+Two authentication methods reach the same tools and billing: OAuth sign-in (the Claude Code plugin, claude.ai custom connectors and other OAuth-capable clients) and an API key sent as a bearer token (the Codex, Claude Code `.mcp.json` and other client examples below). Respect the user's budget and existing authorization; validating setup does not authorize paid Fast/Streaming or microphone calls.
 
 For a code-only first task ask: "Use the Giggy skill to implement explicit Batch TTS that saves SDK audio bytes, or recorded STT that retrieves final text. MCP workflows poll the returned UUID for their completed result URL. Check current docs; do not execute requests." For a live integration ask: "Implement the documented live WebSocket flow, preserving readiness, stop and final verification; write code only."
 
@@ -117,7 +123,7 @@ The current Giggy MCP endpoint is stateless and accepts POST requests.
 
 ## Authentication
 
-Use a Giggy API key:
+OAuth-capable clients discover sign-in from `https://giggy.ai/.well-known/oauth-protected-resource`: the user signs in to Giggy, approves the `speech:read` and `speech:generate` scopes and picks the API key that usage is billed to. Clients without OAuth use a Giggy API key:
 
 ```text
 Authorization: Bearer $GIGGY_API_KEY
@@ -163,7 +169,7 @@ For SDKs, Pipecat, n8n and learning resources, use the [developer tool guide](ht
 
 1. Call `list_voices` or `list_my_voices`.
 2. Select the exact returned `voice_id`.
-3. Call `generate_speech` with explicit `mode=batch` for the free queued workflow; paid modes require authorization.
+3. Call `generate_speech` with explicit `mode=batch` for the lowest-cost queued workflow; every mode uses credits and requires authorization.
 4. Supply a fresh `idempotency_key` for each new intended generation.
 5. Save `generation.generation_uuid`.
 6. Call `get_speech_generation` while the status is `queued` or `processing`.

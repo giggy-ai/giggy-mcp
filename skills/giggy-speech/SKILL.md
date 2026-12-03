@@ -25,8 +25,8 @@ Choose the requested surface before writing code. Check published package versio
 
 | Task | Surface | Verify before calling it complete |
 | --- | --- | --- |
-| Free queued TTS | Explicit Batch through REST, SDK or MCP | Real authorized voice UUID; completed REST/SDK returns audio bytes, while MCP/asynchronous REST returns an identity to poll for its result URL |
-| Free queued recorded STT | Explicit Batch through REST, SDK or MCP | Supported completed WAV input; final canonical transcript, not admission metadata |
+| Lowest-cost queued TTS | Explicit Batch through REST, SDK or MCP | Real authorized voice UUID; completed REST/SDK returns audio bytes, while MCP/asynchronous REST returns an identity to poll for its result URL |
+| Lowest-cost queued recorded STT | Explicit Batch through REST, SDK or MCP | Supported completed WAV input; final canonical transcript, not admission metadata |
 | Live microphone STT | Server-owned WebSocket or the installed SDK's live methods; paid Streaming | Readiness, ordered real PCM, explicit stop, final identity/input acknowledgement and saved text/duration |
 | Pipecat voice integration | Published Giggy adapter with its pinned Pipecat dependency; paid Streaming | Application-owned transport/upstream VAD, per-utterance bounds, turn order and drained final verification |
 | Coding-agent transcription | Connected MCP transcribe_audio tool | Current schema, one submission, same-UUID polling and durable transcript retrieval |
@@ -37,7 +37,7 @@ SDKs and adapters do not automatically capture microphone hardware or convert ev
 
 1. Read the relevant current guide and package reference. Start with existing runnable examples rather than inventing fields or endpoints.
 2. Keep keys in the application server environment or client secret store, never prompts or browser bundles.
-3. Use explicit modes. SDK recording helpers may default to Batch while raw REST defaults to paid Fast; do not rely on an omitted mode to mean free.
+3. Use explicit modes. SDK recording helpers may default to Batch while raw REST defaults to paid Fast; do not rely on an omitted mode to mean the lowest-cost mode. Every mode uses credits.
 4. For live input, wait for readiness, send ordered PCM over the chosen connection and explicitly end input. Replace cumulative transcript revisions instead of appending them.
 5. Match the response contract: SDK speech.create and completed REST TTS return audio bytes, not a transcript/result JSON object. Asynchronous REST TTS requires Prefer: respond-async; do not invent an SDK create option for that header. SDK transcriptions.transcribe returns a transcript object; read its text field rather than treating the whole result as a string. Retain a generation identity when returned and verify durable completion for asynchronous workflows. If final text arrives before saved-result verification, drain the lifecycle and surface later errors.
 6. On errors inspect the existing generation when its UUID is known. Never automatically replay ambiguous input, switch providers or invent a successful result.
@@ -45,7 +45,7 @@ SDKs and adapters do not automatically capture microphone hardware or convert ev
 
 ## MCP text-to-speech workflow
 
-1. Check that Giggy MCP tools are available. If setup is incomplete, use this repository's client instructions; do not claim the server is connected.
+1. Check that Giggy MCP tools are available. In Claude Code with the plugin installed, missing tools or a 401 mean the user has not signed in: ask them to run `/mcp`, select `giggy-speech` and authenticate. Otherwise use this repository's client instructions; do not claim the server is connected.
 2. Call list_voices for public voices or list_my_voices for owned custom voices.
 3. Select an actual returned voice_id; never invent one or use a custom voice without authorization.
 4. Call generate_speech using the connected schema, explicit Batch unless another mode is authorized, and a fresh idempotency_key for each intended generation.
@@ -55,7 +55,7 @@ SDKs and adapters do not automatically capture microphone hardware or convert ev
 ## MCP recorded-transcription workflow
 
 1. Inspect transcribe_audio's current schema and limits. A local path is not automatically accessible to the remote server.
-2. Prepare the user's authorized completed recording according to that schema. Use explicit Batch for the free queued workflow; paid modes require authorization covering that usage.
+2. Prepare the user's authorized completed recording according to that schema. Use explicit Batch for the lowest-cost queued workflow; every mode uses credits, so the user's authorization must cover the usage.
 3. Submit once with a fresh idempotency key for the intended operation and retain the generation UUID.
 4. Poll that same UUID through get_speech_generation. After durable completion retrieve the canonical transcript result.
 5. Surface errors or unavailable results instead of fabricating text or resubmitting ambiguously admitted audio.
@@ -64,7 +64,7 @@ MCP does not capture microphones, accept live PCM frames or return transcript SS
 
 ## Setup and task prompts
 
-Install the skill separately from MCP when only implementation guidance is needed. For MCP execution use the client-specific configuration in the README, with each user's own key. Browser OAuth, local plugin installation, Registry publication and marketplace approval are distinct checks; source OAuth code or a prepared ZIP does not prove a working hosted approval flow.
+Install the skill separately from MCP when only implementation guidance is needed. For MCP execution use OAuth sign-in (the Claude Code plugin or an OAuth-capable client) or the client-specific API-key configuration in the README, with each user's own account. Local plugin installation, Registry publication and directory approval are distinct checks.
 
 Useful prompts:
 

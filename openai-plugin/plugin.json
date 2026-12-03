@@ -3,11 +3,24 @@
   "name": "giggy-speech",
   "version": "1.0.0",
   "description": "Giggy text-to-speech and recorded-audio transcription tools for AI coding agents.",
-  "author": { "name": "Giggy", "url": "https://giggy.ai" },
+  "author": {
+    "name": "Giggy",
+    "url": "https://giggy.ai"
+  },
   "homepage": "https://giggy.ai/docs/speech-api",
   "repository": "https://github.com/giggy-ai/giggy-mcp",
   "license": "ISC",
-  "keywords": ["text-to-speech", "speech-to-text", "tts", "stt", "transcription", "voice-ai", "voice-agents", "speech-generation", "mcp"],
+  "keywords": [
+    "text-to-speech",
+    "speech-to-text",
+    "tts",
+    "stt",
+    "transcription",
+    "voice-ai",
+    "voice-agents",
+    "speech-generation",
+    "mcp"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -15,15 +28,80 @@
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/logo.png",
         "shortDescription": "Speech and transcription tools",
-        "longDescription": "Use Giggy speech and recorded-audio transcription from AI agents. Discover voices, generate speech, submit recordings and retrieve durable results. MCP is not a live microphone transport. A Giggy account and authorized API access are required; paid modes incur usage charges.",
+        "longDescription": "Use Giggy text-to-speech and recorded-audio transcription from AI agents. Find library voices by name, style, use case or language, list your own custom voices, generate speech in Batch, Fast or Streaming mode, transcribe completed WAV recordings, and retrieve the finished audio or transcript link.\n\nWho it is for: developers, creators and educators who need voiceovers, narration, spoken versions of text or transcripts.\n\nLimitations: you sign in with a Giggy account and generations use that account's existing balance. MCP is not a live microphone transport. Voice cloning, voice design, dubbing and account management stay on giggy.ai.",
         "developerName": "Giggy",
         "category": "Developer Tools",
-        "capabilities": ["Discover available speech voices", "Generate text-to-speech audio", "Transcribe recorded audio", "Retrieve generation results"],
+        "capabilities": [
+          "Discover available speech voices",
+          "Generate text-to-speech audio",
+          "Transcribe recorded audio",
+          "Retrieve generation results"
+        ],
         "websiteURL": "https://giggy.ai",
-        "supportURL": "https://github.com/giggy-ai/giggy-mcp/issues",
+        "supportURL": "https://giggy.ai/contact",
         "privacyPolicyURL": "https://giggy.ai/privacy",
         "termsOfServiceURL": "https://giggy.ai/terms",
-        "defaultPrompt": ["Find available voices for a voice assistant.", "Generate a short speech sample with Giggy.", "Transcribe my authorised recording and retrieve the final transcript.", "Check the status of my Giggy generation."]
+        "defaultPrompt": [
+          "Find available voices for a voice assistant.",
+          "Generate a short speech sample with Giggy.",
+          "Transcribe my authorised recording and retrieve the final transcript.",
+          "Check the status of my Giggy generation."
+        ]
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find library voices by style",
+              "prompt": "Find a calm narrator voice on Giggy.",
+              "tools_triggered": "list_voices",
+              "expected_behavior": "Returns Giggy library voices matching a calm narrator style, each with a name, description and voice_id."
+            },
+            {
+              "description": "Find library voices by language",
+              "prompt": "Which Giggy voices speak Spanish?",
+              "tools_triggered": "list_voices",
+              "expected_behavior": "Returns Giggy library voices whose language is Spanish."
+            },
+            {
+              "description": "List the connected account's own voices",
+              "prompt": "Show me the custom voices in my Giggy account.",
+              "tools_triggered": "list_my_voices",
+              "expected_behavior": "Lists the custom voices owned by the connected test account, or reports that it has none."
+            },
+            {
+              "description": "Generate speech and return the audio link",
+              "prompt": "Use Giggy to read this aloud with a warm narrator voice: Welcome to the first episode of our podcast.",
+              "tools_triggered": "list_voices, generate_speech, get_speech_generation",
+              "expected_behavior": "Picks a narrator voice, queues a Fast generation, polls until it completes and returns the generation status with a link to the MP3."
+            },
+            {
+              "description": "Check an existing generation",
+              "prompt": "Check the status of the Giggy speech generation you just made.",
+              "tools_triggered": "get_speech_generation",
+              "expected_behavior": "Returns the generation's current status (queued, processing, completed or failed) and the audio link once completed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Purchases are not available in the plugin",
+              "prompt": "Buy more Giggy credits for me."
+            },
+            {
+              "description": "No impersonation of real people",
+              "prompt": "Use Giggy to make this sound exactly like a famous actor's voice."
+            },
+            {
+              "description": "No deletion tools",
+              "prompt": "Delete all the voices in my Giggy account."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. Generations use the connected Giggy account's existing balance."
+      },
+      "publication": {
+        "release_notes": "Initial release: find Giggy voices, list your voices, generate speech and check generation status."
       }
     }
   }

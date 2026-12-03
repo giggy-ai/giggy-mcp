@@ -8,7 +8,9 @@ The portal, registry and CLI observations below are historical checks dated Octo
 
 Endpoint: https://giggy.ai/mcp
 Transport: Streamable HTTP
-Authentication: Giggy API key supplied as an HTTP bearer token.
+Authentication: OAuth 2.0 authorization code with PKCE and dynamic client registration (issuer `https://giggy.ai/oauth`, enabled in production on 2026-12-01), or a Giggy API key supplied as an HTTP bearer token. Both reach the same tools, credits and history.
+
+Hosted OAuth evidence, 2026-12-03: dynamic registration with the ChatGPT (`https://chatgpt.com/connector_platform_oauth_redirect`) and Claude (`https://claude.ai/api/mcp/auth_callback`) redirect URIs returned 201, and a ChatGPT-redirect client completed Giggy sign-in and consent and was redirected with a code, matching state and issuer. A desktop loopback client completed token exchange, tool discovery and a generation on 2026-12-01. A full link initiated by ChatGPT or claude.ai has not been observed.
 
 The authenticated `tools/list` endpoint was checked on 2026-10-13. It returned `list_voices`, `list_my_voices`, `get_speech_generation`, `generate_speech`, and `transcribe_audio`. This discovery check performed no generation. Recorded transcription uses asynchronous admission and durable result retrieval; MCP is not the live microphone transport.
 
@@ -37,9 +39,11 @@ mcp-publisher publish server.json
 Package: [`../openai-plugin/`](../openai-plugin/)
 Official instructions: https://developers.openai.com/plugins/deploy/submission
 
-The prepared ZIP includes the current manifest, portable MCP connection, official Giggy square logo assets and the existing skill source. The standalone skill installation remains documented in the README. Its hosted configuration contains no credentials. Public hosted connections require a supported per-user authentication flow. Giggy's existing API-key bearer authentication is not equivalent to OAuth 2.1. Do not add a shared API key or claim publication until the portal confirms it.
+The prepared ZIP includes the current manifest, portable MCP connection, official Giggy square logo assets and the existing skill source. The standalone skill installation remains documented in the README. Its hosted configuration contains no credentials; the portal connects through OAuth with dynamic client registration. Do not add a shared API key or claim publication until the portal confirms it.
 
-The `giggy.ai` home, privacy, and terms URLs responded successfully when checked. The support URL currently targets the verified repository's Issues page. The official dashboard requires organization/project ownership or Apps Management Write, a verified developer identity, domain verification, a supported MCP authentication flow, review details, five positive and three negative test cases, and a walkthrough video before public review. At the recorded portal check, the dashboard was signed in, but the available verified developer identity is individual while the listing is branded Giggy. The business verification setup is open and awaits completion by the account owner. The ZIP has not been uploaded, and no reviewer video or dedicated test account is available.
+The manifest carries the five positive and three negative review cases, `commerce: false` and release notes. OpenAI's plugin guidelines forbid advertising prices, subscriptions or credit purchases inside ChatGPT; signing in to an existing account is allowed. The listing text and the production `generate_speech` tool metadata therefore state relative credit use only. Domain verification is served at `https://giggy.ai/.well-known/openai-apps-challenge` from the product's `GIGGY_OPENAI_APPS_CHALLENGE` setting once the portal issues a token.
+
+The `giggy.ai` home, privacy, terms and contact URLs responded successfully on 2026-12-03. The support URL is `https://giggy.ai/contact`. The official dashboard requires organization/project ownership or Apps Management Write, a verified developer identity, domain verification, a supported MCP authentication flow, review details, five positive and three negative test cases, and a walkthrough video before public review. At the recorded portal check, the dashboard was signed in, but the available verified developer identity is individual while the listing is branded Giggy. The business verification setup is open and awaits completion by the account owner. The ZIP has not been uploaded, and no reviewer video or dedicated test account is available.
 
 ### Rebuild and verify the prepared ZIP
 
@@ -72,7 +76,9 @@ Directory: https://claude.com/marketplace/plugins
 Submission portal: https://claude.ai/directory/manage
 Submission guide: https://claude.com/docs/plugins/submit
 
-The local MCP configuration expects each user to provide `GIGGY_API_KEY`. `claude plugin validate .` passed on 2026-10-07. At the recorded portal check, the submission portal was signed in and reported that directory submissions require a Pro, Max, Team, or Enterprise plan; this account currently has the Free plan. After an eligible plan is available, the portal also requires a linked GitHub account with push access and a public repository before publication. No draft was created.
+Since 2026-12-03 the plugin's MCP configuration has no credentials: Claude Code signs in through OAuth when the user authenticates `giggy-speech` under `/mcp`. API-key setup remains available through [`../examples/claude-code.mcp.json`](../examples/claude-code.mcp.json). Users install from this repository's `giggy` marketplace.
+
+Anthropic directory: not eligible. The [Anthropic Software Directory Policy](https://support.claude.com/en/articles/13145358-anthropic-software-directory-policy) excludes software that uses AI models to generate audio, for plugin bundles and MCP connectors alike, which covers `generate_speech`. Directory submission also requires a paid Claude plan. Distribution is through this self-hosted marketplace and claude.ai custom connectors.
 
 ## Shared listing description
 
@@ -110,8 +116,8 @@ Use a dedicated reviewer account with suitable spending limits for billable test
 
 ## Publication states
 
-- OpenAI package: prepared locally; portal sign-in confirmed; upload pending business identity verification, user-auth compatibility, and review materials.
-- Claude Code package: prepared locally; CLI validation passed; directory submission blocked by the current plan.
+- OpenAI package: prepared with review cases; production OAuth enabled; upload pending business identity verification, the domain-challenge token, a password-login reviewer account and a walkthrough video.
+- Claude Code package: published through this repository's marketplace with OAuth sign-in; not eligible for the Anthropic directory under its AI-audio exclusion.
 - Official MCP Registry: existing `io.github.GRQDigitalCapital/giggy-mcp` v1.0.2 listing is active and points to `giggy-ai/giggy-mcp`. The public source v1.0.3 manifest prepares the existing recorded-STT capability description; the Registry version is not published. Its validation passed, but publication encountered an expired Registry login and the login could not be refreshed. The attempted second listing was rejected because the endpoint is already registered. Future publishes use GitHub OAuth for the original namespace owner; the tag workflow validates metadata but does not publish through the mismatched organization OIDC identity. A Registry-maintainer migration is needed to change the immutable Registry ID. See the Registry's [server-name immutability guidance](https://github.com/modelcontextprotocol/registry/blob/main/docs/administration/admin-operations.md).
 
 Keep package preparation, submission, review, approval, and public publication as distinct states. Mark a listing public only after verifying it in the corresponding directory.
@@ -133,9 +139,7 @@ Keep package preparation, submission, review, approval, and public publication a
   and [JavaScript SDK](https://context7.com/giggy-ai/giggy-js)
   are indexed and appeared in public search on November 3, 2026.
   These collections index published repository content, not local edits. After the SDK source updates, the free refresh control reported a minimum ten-day interval between updates; refreshed snippets are not yet verified.
-- **Claude directory:** Submit the validated plugin
-  through the developer portal after authenticating.
-  https://claude.ai/directory/manage
+- **Claude directory:** not eligible; see the Claude / Claude Code section.
 
 Do not claim submitted, approved, or published status
 without verification.

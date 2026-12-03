@@ -1,5 +1,6 @@
 {
   "name": "giggy",
+  "description": "Giggy text-to-speech and recorded-audio transcription for Claude Code through the Giggy MCP server.",
   "owner": {
     "name": "Giggy"
   },

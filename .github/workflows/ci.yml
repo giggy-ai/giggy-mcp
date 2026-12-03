@@ -71,7 +71,7 @@ jobs:
               assert header[:8] == b"\x89PNG\r\n\x1a\n", f"{asset} is not PNG"
               width, height = struct.unpack(">II", header[16:24])
               assert width == height and width >= 48, f"{asset} must be square and at least 48px"
-          assert claude_mcp["mcpServers"]["giggy-speech"]["headers"]["Authorization"] == "Bearer ${GIGGY_API_KEY}"
+          assert "headers" not in claude_mcp["mcpServers"]["giggy-speech"], "The Claude Code plugin signs in with OAuth"
           assert marketplace["name"] == "giggy"
           assert marketplace["plugins"][0]["name"] == claude["name"]
           assert marketplace["plugins"][0]["source"] == "./"

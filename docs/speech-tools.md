@@ -244,7 +244,7 @@ Transcribe an authorized completed WAV using the connected MCP schema. This is n
 | Field | Requirement |
 | --- | --- |
 | `source_audio_data_url` | Required validated WAV encoded as an audio/wav or audio/x-wav Base64 data URL; do not send a local filename or arbitrary remote URL. |
-| `mode` | batch, fast or streaming. Explicitly select batch for the free queued path; omission defaults to paid fast. Fast/Streaming require authorized credits. |
+| `mode` | batch, fast or streaming. Explicitly select batch for the lowest-cost queued path; omission defaults to fast. Every mode uses authorized credits. |
 | `language` | Optional supported language code/name; omit or use null for detection. |
 | `idempotency_key` | A fresh key for each intended recording; reuse only for identical audio, mode and language. Consult the connected schema for its accepted characters/length. |
 
