@@ -1,4 +1,6 @@
 # Giggy MCP — text-to-speech and recorded transcription for AI agents
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-giggy-ai-giggy-mcp-3eeb1c4a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-giggy-ai-giggy-mcp-3eeb1c4a)
+
 
 [![MCP Docs CI](https://github.com/giggy-ai/giggy-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/giggy-ai/giggy-mcp/actions/workflows/ci.yml)
 
